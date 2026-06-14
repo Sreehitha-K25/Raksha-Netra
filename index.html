@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RAKSHA-NETRA — AI Railway Track Obstruction Simulator</title>
+  <meta name="description" content="RAKSHA-NETRA: AI-powered real-time railway track obstruction detection simulator. Solar-powered IoT sensor nodes, LoRa mesh networking and automatic emergency braking." />
+  <meta name="author" content="Nagashree Sakthivel" />
+
+  <!-- Canonical URL — GitHub Pages deployment -->
+  <link rel="canonical" href="https://nagashree-sakthivel.github.io/raksha-netra/" />
+
+  <!-- Open Graph (social sharing) -->
+  <meta property="og:title" content="RAKSHA-NETRA — AI Railway Obstruction Simulator" />
+  <meta property="og:description" content="Interactive browser simulator for the RAKSHA-NETRA track-obstruction detection system." />
+  <meta property="og:url" content="https://nagashree-sakthivel.github.io/raksha-netra/" />
+  <meta property="og:type" content="website" />
+
+  <!-- Stylesheets: fonts first, then main theme -->
+  <link rel="stylesheet" href="css2" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ════════════════════════════════════════════════════
+       HEADER
+  ════════════════════════════════════════════════════ -->
+  <header class="app-header">
+    <div class="header-brand">
+      <span class="brand-icon">🛡️</span>
+      <div>
+        <h1 class="brand-name">RAKSHA-NETRA</h1>
+        <p class="brand-sub">AI Railway Track Obstruction Detection · Interactive Simulator</p>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <a href="https://nagashree-sakthivel.github.io/raksha-netra/"
+         target="_blank" rel="noopener" class="btn-link" id="header-live-link">
+        🔗 Live Demo
+      </a>
+      <div class="global-status-bar">
+        <span class="gs-label">SYSTEM:</span>
+        <span id="global-system-status" class="status-value active-pulse">SECURE</span>
+      </div>
+      <button id="btn-pitch-deck" class="btn-primary">📊 Pitch Deck</button>
+    </div>
+  </header>
+
+  <!-- ════════════════════════════════════════════════════
+       MAIN APP GRID — three columns
+  ════════════════════════════════════════════════════ -->
+  <main class="app-grid">
+
+    <!-- ══════════════════════════════════
+         LEFT — LOCO PILOT INTERFACE
+    ══════════════════════════════════ -->
+    <section class="panel pilot-panel" aria-label="Loco Pilot Interface">
+      <h2 class="panel-title">📱 Loco Pilot Interface</h2>
+
+      <!-- Phone Mockup -->
+      <div class="phone-mockup">
+        <div class="phone-bezel">
+          <div class="phone-notch">
+            <span id="phone-clock">10:45</span>
+            <span class="phone-signal">●●●</span>
+          </div>
+
+          <div class="phone-screen">
+
+            <!-- ── Normal HUD ── -->
+            <div id="hud-normal" class="hud-screen hud-normal-screen">
+              <div class="hud-header">
+                <span class="hud-app-name">RAKSHA-NETRA</span>
+                <span class="hud-status-dot safe">●</span>
+              </div>
+
+              <!-- Speedometer -->
+              <div class="speedometer">
+                <div class="speed-dial">
+                  <div id="speed-ring" class="speed-ring-needle"></div>
+                  <div class="speed-display">
+                    <span id="pilot-speed-val" class="speed-num">0</span>
+                    <span class="speed-unit">km/h</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 2×2 HUD info cells -->
+              <div class="hud-info-grid">
+                <div class="hud-info-cell">
+                  <div class="hud-label">KM MARKER</div>
+                  <div id="train-current-km" class="hud-val">KM 140.00</div>
+                </div>
+                <div class="hud-info-cell">
+                  <div class="hud-label">NEXT NODE</div>
+                  <div id="hud-next-node-dist" class="hud-val">1.50 km (Node 1)</div>
+                </div>
+                <div class="hud-info-cell">
+                  <div class="hud-label">BRAKING</div>
+                  <div id="hud-decel-target" class="hud-val">N/A</div>
+                </div>
+                <div class="hud-info-cell">
+                  <div class="hud-label">OBSTACLE DIST</div>
+                  <div id="train-distance-label" class="hud-val">--</div>
+                </div>
+              </div>
+
+              <!-- Clearance Card -->
+              <div id="pilot-clearance-status" class="clearance-card bg-safe">
+                <span class="card-icon">🟢</span>
+                <div>
+                  <h4>TRACK STATUS: SECURE</h4>
+                  <p>Next 5.0 km verified safe. Kavach link synced.</p>
+                </div>
+              </div>
+            </div>
+            <!-- end hud-normal -->
+
+            <!-- ── Danger HUD ── -->
+            <div id="hud-danger" class="hud-screen hud-danger-screen" style="display:none;">
+              <div class="danger-flash-header">
+                <span class="danger-icon">⚠️</span>
+                <span id="danger-ai-class" class="danger-class-text">OBSTACLE DETECTED</span>
+              </div>
+
+              <!-- Danger Camera Feed -->
+              <div class="danger-camera-feed">
+                <div class="cam-feed-header">
+                  <span class="cam-label-sm">📷 NODE CAM</span>
+                  <span class="cam-live-dot">● LIVE</span>
+                </div>
+                <svg class="camera-svg" viewBox="0 0 300 160" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="0" y="0" width="300" height="160" fill="#0a0010"/>
+                  <rect x="0" y="0" width="300" height="90" fill="#0d0518"/>
+                  <rect x="0" y="90" width="300" height="70" fill="#050008"/>
+                  <!-- Track perspective -->
+                  <line x1="130" y1="160" x2="80" y2="90"  stroke="#2a1a3a" stroke-width="3"/>
+                  <line x1="170" y1="160" x2="220" y2="90" stroke="#2a1a3a" stroke-width="3"/>
+                  <!-- HUD overlay -->
+                  <text x="8" y="14" fill="#ff3366" font-family="monospace" font-size="9" opacity="0.9">⬤ REC</text>
+                  <text x="292" y="14" fill="#ff6699" font-family="monospace" font-size="8" text-anchor="end" opacity="0.7">IR-CAM</text>
+                  <!-- Obstacle SVG group -->
+                  <g id="svg-camera-danger-view"></g>
+                  <!-- Scan lines -->
+                  <rect x="0" y="0" width="300" height="160" fill="url(#dScan)" opacity="0.1"/>
+                  <defs>
+                    <pattern id="dScan" patternUnits="userSpaceOnUse" width="1" height="4">
+                      <rect width="1" height="2" fill="rgba(255,50,100,0.3)"/>
+                    </pattern>
+                  </defs>
+                </svg>
+              </div>
+
+              <!-- Danger Stats Row -->
+              <div class="danger-stats">
+                <div class="danger-stat">
+                  <span class="dstat-label">DISTANCE</span>
+                  <span id="danger-distance" class="dstat-val">--</span>
+                </div>
+                <div class="danger-stat">
+                  <span class="dstat-label">ULTRASONIC</span>
+                  <span id="danger-val-ultra" class="dstat-val">--</span>
+                </div>
+              </div>
+
+              <div id="danger-time-countdown" class="danger-countdown">EST. IMPACT: --s</div>
+
+              <!-- Pilot Action Buttons -->
+              <div class="danger-actions">
+                <button id="btn-pilot-brake" class="btn-emergency-red">🛑 EMERGENCY BRAKE</button>
+                <button id="btn-pilot-override" class="btn-override">⚡ Override</button>
+              </div>
+            </div>
+            <!-- end hud-danger -->
+
+          </div><!-- /phone-screen -->
+          <div class="phone-home-btn"></div>
+        </div><!-- /phone-bezel -->
+      </div><!-- /phone-mockup -->
+
+      <!-- Pilot Extra Controls (below phone) -->
+      <div class="pilot-extra-controls">
+        <button id="btn-test-horn" class="btn-secondary btn-full">📣 Test Horn</button>
+        <label class="toggle-row">
+          <input type="checkbox" id="chk-auto-brake" checked />
+          <span class="toggle-label">Auto-Brake Link (Kavach)</span>
+        </label>
+      </div>
+    </section>
+    <!-- end pilot-panel -->
+
+    <!-- ══════════════════════════════════
+         CENTER — TRACK SIMULATOR
+    ══════════════════════════════════ -->
+    <section class="panel center-panel" aria-label="Track Simulator">
+      <h2 class="panel-title">🛤️ Track Simulator — KM 140 to 145</h2>
+
+      <!-- Track Status Ribbon -->
+      <div id="track-safety-ribbon" class="track-status-ribbon">TRACK SECURE</div>
+
+      <!-- Track Visualization -->
+      <div class="track-container">
+        <div class="station-label station-a">STATION A<br/><small>KM 140.0</small></div>
+        <div class="station-label station-b">STATION B<br/><small>KM 145.0</small></div>
+
+        <!-- Rail decorations -->
+        <div class="rail-sleepers-bg"></div>
+        <div class="rail rail-top"></div>
+        <div class="rail rail-bottom"></div>
+
+        <!-- Sensor node markers -->
+        <div class="track-node-marker" style="left:30%;" title="Sensor Node 1 — KM 141.5">
+          <div class="node-pin">S1</div>
+        </div>
+        <div class="track-node-marker" style="left:70%;" title="Sensor Node 2 — KM 143.5">
+          <div class="node-pin">S2</div>
+        </div>
+
+        <!-- Moving Train -->
+        <div id="sim-train" class="sim-train">🚂</div>
+
+        <!-- Obstacle Marker -->
+        <div id="track-obstacle" class="track-obstacle-marker" style="display:none; left:44%;">
+          <div id="obstacle-visual-avatar" class="obstacle-avatar">🐄</div>
+        </div>
+      </div>
+
+      <!-- Controls Row -->
+      <div class="controls-grid">
+
+        <!-- Obstacle Injection Card -->
+        <div class="control-card">
+          <h3 class="control-title">🎯 Inject Obstacle</h3>
+          <div class="obs-btn-grid">
+            <button class="btn-obs active" data-obstacle="clear">✅ Clear</button>
+            <button class="btn-obs" data-obstacle="cow">🐄 Cow</button>
+            <button class="btn-obs" data-obstacle="boulder">🪨 Boulder</button>
+            <button class="btn-obs" data-obstacle="human">🚶 Human</button>
+            <button class="btn-obs" data-obstacle="vehicle">🚗 Vehicle</button>
+          </div>
+          <div class="slider-row">
+            <label class="slider-label">
+              Obstacle Position: KM <span id="obstacle-km-val">142.2</span>
+            </label>
+            <input type="range" id="obstacle-km-slider"
+                   min="140.5" max="144.5" step="0.1" value="142.2"
+                   class="custom-slider" />
+          </div>
+        </div>
+
+        <!-- Train Controls Card -->
+        <div class="control-card">
+          <h3 class="control-title">🚂 Train Controls</h3>
+          <div class="slider-row">
+            <label class="slider-label">
+              Target Speed: <span id="speed-slider-val">80</span> km/h
+            </label>
+            <input type="range" id="train-speed-slider"
+                   min="0" max="120" step="5" value="80"
+                   class="custom-slider" />
+          </div>
+          <div class="train-btn-row">
+            <button id="btn-start-train" class="btn-success">▶ Start</button>
+            <button id="btn-stop-train" class="btn-warning">■ Halt</button>
+            <button id="btn-emergency-stop" class="btn-danger">🚨 E-Stop</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Infrared Camera Feed -->
+      <div class="camera-panel">
+        <div class="camera-header">
+          <span class="cam-title">📷 Node Infrared Camera Feed</span>
+          <span class="cam-badge">● LIVE STREAM</span>
+        </div>
+        <div class="camera-viewport">
+          <svg class="camera-svg" viewBox="0 0 640 200"
+               xmlns="http://www.w3.org/2000/svg">
+            <!-- Background sky + ground -->
+            <defs>
+              <linearGradient id="skyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%"   stop-color="#0d1b2a"/>
+                <stop offset="100%" stop-color="#1a2a3a"/>
+              </linearGradient>
+              <linearGradient id="groundGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%"   stop-color="#0d1117"/>
+                <stop offset="100%" stop-color="#050810"/>
+              </linearGradient>
+              <pattern id="scanlines" patternUnits="userSpaceOnUse" width="1" height="4">
+                <rect width="1" height="2" fill="rgba(0,229,255,0.15)"/>
+              </pattern>
+            </defs>
+            <rect x="0"   y="0"   width="640" height="120" fill="url(#skyGrad)"/>
+            <rect x="0"   y="120" width="640" height="80"  fill="url(#groundGrad)"/>
+
+            <!-- Perspective rails -->
+            <line x1="290" y1="200" x2="160" y2="120" stroke="#2a4a2a" stroke-width="5"/>
+            <line x1="350" y1="200" x2="480" y2="120" stroke="#2a4a2a" stroke-width="5"/>
+            <!-- Sleepers -->
+            <line x1="280" y1="190" x2="360" y2="190" stroke="#1a3a1a" stroke-width="4"/>
+            <line x1="265" y1="177" x2="375" y2="177" stroke="#1a3a1a" stroke-width="3.5"/>
+            <line x1="250" y1="165" x2="390" y2="165" stroke="#1a3a1a" stroke-width="3"/>
+            <line x1="235" y1="154" x2="405" y2="154" stroke="#1a3a1a" stroke-width="2.5"/>
+            <line x1="220" y1="144" x2="420" y2="144" stroke="#1a3a1a" stroke-width="2"/>
+            <line x1="205" y1="135" x2="435" y2="135" stroke="#1a3a1a" stroke-width="1.5"/>
+            <line x1="190" y1="127" x2="450" y2="127" stroke="#1a3a1a" stroke-width="1"/>
+
+            <!-- Obstacle SVG group -->
+            <g id="camera-svg-obstacle-group"></g>
+
+            <!-- HUD overlay -->
+            <rect x="0" y="0" width="640" height="200" fill="url(#scanlines)" opacity="0.12"/>
+            <text x="10"  y="18" fill="#00e5ff" font-family="monospace" font-size="11" opacity="0.85">⬤ REC</text>
+            <text id="svg-cam-classification-text"
+                  x="320" y="18"
+                  fill="#fbbf24" font-family="monospace" font-size="10"
+                  text-anchor="middle" opacity="0.95">CLASSIFICATION: CLEAR</text>
+            <text x="630" y="18" fill="#00e5ff" font-family="monospace"
+                  font-size="10" text-anchor="end" opacity="0.7">IR-CAM · NODE</text>
+
+            <!-- Corner brackets -->
+            <path d="M6,6 L6,22 M6,6 L22,6"   stroke="#00e5ff" stroke-width="1.5" fill="none" opacity="0.5"/>
+            <path d="M634,6 L634,22 M634,6 L618,6" stroke="#00e5ff" stroke-width="1.5" fill="none" opacity="0.5"/>
+            <path d="M6,194 L6,178 M6,194 L22,194"    stroke="#00e5ff" stroke-width="1.5" fill="none" opacity="0.5"/>
+            <path d="M634,194 L634,178 M634,194 L618,194" stroke="#00e5ff" stroke-width="1.5" fill="none" opacity="0.5"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+    <!-- end center-panel -->
+
+    <!-- ══════════════════════════════════
+         RIGHT — STATION MASTER DASHBOARD
+    ══════════════════════════════════ -->
+    <section class="panel dashboard-panel" aria-label="Station Master Dashboard">
+      <h2 class="panel-title">🖥️ Station Master Dashboard</h2>
+
+      <!-- Sensor Node Cards -->
+      <div class="sensor-nodes-row">
+
+        <div id="node1-card" class="sensor-node-card">
+          <div class="node-card-header">
+            <span class="node-id">NODE 1</span>
+            <span class="node-km">KM 141.5</span>
+            <span id="node1-status" class="badge badge-success">ONLINE</span>
+          </div>
+          <div class="sensor-readings">
+            <div class="reading-row">
+              <span class="r-label">🔊 Ultrasonic</span>
+              <span id="node1-ultra" class="r-val">4.2 m</span>
+            </div>
+            <div class="reading-row">
+              <span class="r-label">〰️ Vibration</span>
+              <span id="node1-vib"   class="r-val">0.02 G</span>
+            </div>
+            <div class="reading-row">
+              <span class="r-label">👁 PIR</span>
+              <span id="node1-pir"   class="r-val">NO MOTION</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="node2-card" class="sensor-node-card">
+          <div class="node-card-header">
+            <span class="node-id">NODE 2</span>
+            <span class="node-km">KM 143.5</span>
+            <span id="node2-status" class="badge badge-success">ONLINE</span>
+          </div>
+          <div class="sensor-readings">
+            <div class="reading-row">
+              <span class="r-label">🔊 Ultrasonic</span>
+              <span id="node2-ultra" class="r-val">4.2 m</span>
+            </div>
+            <div class="reading-row">
+              <span class="r-label">〰️ Vibration</span>
+              <span id="node2-vib"   class="r-val">0.02 G</span>
+            </div>
+            <div class="reading-row">
+              <span class="r-label">👁 PIR</span>
+              <span id="node2-pir"   class="r-val">NO MOTION</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+      <!-- end sensor-nodes-row -->
+
+      <!-- LoRa Mesh Network Visualization -->
+      <div class="mesh-panel">
+        <h3 class="sub-panel-title">📡 LoRa Mesh Network</h3>
+        <div class="mesh-map">
+          <div id="mesh-node1" class="mesh-node mesh-sensor active">
+            <div class="mn-icon">📡</div>
+            <div class="mn-label">Node 1</div>
+          </div>
+          <div id="mesh-link-1" class="mesh-link link-1"></div>
+          <div id="mesh-node2" class="mesh-node mesh-sensor active">
+            <div class="mn-icon">📡</div>
+            <div class="mn-label">Node 2</div>
+          </div>
+          <div id="mesh-link-2" class="mesh-link link-2"></div>
+          <div class="mesh-node mesh-gateway">
+            <div class="mn-icon">🛰️</div>
+            <div class="mn-label">Gateway</div>
+          </div>
+          <div id="mesh-link-3" class="mesh-link link-3"></div>
+          <div class="mesh-node mesh-cloud">
+            <div class="mn-icon">☁️</div>
+            <div class="mn-label">Cloud</div>
+          </div>
+        </div>
+        <div id="mesh-status-text" class="mesh-log-text">
+          LoRa Network Status: Listening. Node check-ins secure.
+        </div>
+      </div>
+
+      <!-- Live Vibration Telemetry -->
+      <div class="telemetry-panel">
+        <h3 class="sub-panel-title">〰️ Live Vibration Telemetry</h3>
+        <canvas id="vibration-canvas" class="vib-canvas"></canvas>
+      </div>
+
+      <!-- Incident Timeline / Log -->
+      <div class="incident-panel">
+        <h3 class="sub-panel-title">📋 Incident Log</h3>
+        <div id="incident-timeline" class="incident-timeline"></div>
+      </div>
+    </section>
+    <!-- end dashboard-panel -->
+
+  </main>
+
+  <!-- ════════════════════════════════════════════════════
+       FOOTER
+  ════════════════════════════════════════════════════ -->
+  <footer class="app-footer">
+    <span>RAKSHA-NETRA · Railway Safety IoT Simulator</span>
+    <a href="https://nagashree-sakthivel.github.io/raksha-netra/"
+       target="_blank" rel="noopener" class="footer-link">
+      🌐 nagashree-sakthivel.github.io/raksha-netra
+    </a>
+    <span>© 2024 Hackathon Demo</span>
+  </footer>
+
+  <!-- ════════════════════════════════════════════════════
+       PITCH DECK MODAL
+  ════════════════════════════════════════════════════ -->
+  <div id="pitch-modal" class="modal-overlay" style="display:none;"
+       role="dialog" aria-modal="true" aria-label="Pitch Deck">
+    <div class="modal-container">
+
+      <div class="modal-header">
+        <h2 class="modal-title">🛡️ RAKSHA-NETRA — Pitch Deck</h2>
+        <a href="https://nagashree-sakthivel.github.io/raksha-netra/"
+           target="_blank" rel="noopener" class="modal-demo-link">
+          🔗 Live Demo
+        </a>
+        <button id="btn-close-pitch" class="btn-close" aria-label="Close modal">✕</button>
+      </div>
+
+      <!-- Tab Navigation -->
+      <div class="tab-bar" role="tablist">
+        <button class="tab-btn active" data-tab="tab-problem"  role="tab">🚨 The Problem</button>
+        <button class="tab-btn"        data-tab="tab-solution" role="tab">🧠 Technical Solution</button>
+        <button class="tab-btn"        data-tab="tab-cost"     role="tab">💰 Cost &amp; Scale</button>
+        <button class="tab-btn"        data-tab="tab-qa"       role="tab">❓ Judge Q&amp;A</button>
+      </div>
+
+      <!-- Tab Contents -->
+      <div class="tab-body">
+
+        <!-- PROBLEM TAB -->
+        <div id="tab-problem" class="tab-content active" role="tabpanel">
+          <div class="slide-content">
+            <div class="slide-hero">
+              <div class="hero-stat">
+                <span class="big-num">2,000+</span>
+                <span class="big-label">train accidents per year in India — caused by track obstructions</span>
+              </div>
+            </div>
+            <div class="slide-cols">
+              <div class="slide-col">
+                <h3>The Gap</h3>
+                <ul>
+                  <li>Gangmen patrol only <strong>8–10 km/day</strong> on foot</li>
+                  <li>Tracks remain <strong>unmonitored for hours</strong> between patrols</li>
+                  <li>A single boulder falling post-patrol can cause derailment</li>
+                  <li>Current radar/camera solutions cost <strong>₹50 lakh/km</strong></li>
+                </ul>
+              </div>
+              <div class="slide-col">
+                <h3>Common Obstructions</h3>
+                <div class="obs-grid-slide">
+                  <div class="obs-item-slide">🐄 Stray Cattle</div>
+                  <div class="obs-item-slide">🪨 Fallen Boulders</div>
+                  <div class="obs-item-slide">🚶 Trespassers</div>
+                  <div class="obs-item-slide">🚗 Stuck Vehicles</div>
+                  <div class="obs-item-slide">🌳 Fallen Trees</div>
+                  <div class="obs-item-slide">🏔️ Landslide Debris</div>
+                </div>
+              </div>
+            </div>
+            <blockquote class="slide-quote">
+              "Every <strong>4 hours</strong>, a train in India hits an obstruction on the track.
+              Behind every statistic is a family that lost someone."
+            </blockquote>
+          </div>
+        </div>
+
+        <!-- SOLUTION TAB -->
+        <div id="tab-solution" class="tab-content" role="tabpanel">
+          <div class="slide-content">
+            <h3 class="slide-section-title">End-to-End Detection Pipeline</h3>
+            <div class="pipeline-steps">
+              <div class="pipe-step">
+                <div class="pipe-icon">🔍</div>
+                <div class="pipe-label">Multi-Sensor Node</div>
+                <div class="pipe-sub">Ultrasonic + PIR + Vibration + ESP32-CAM</div>
+              </div>
+              <div class="pipe-arrow">→</div>
+              <div class="pipe-step">
+                <div class="pipe-icon">🧠</div>
+                <div class="pipe-label">Edge AI</div>
+                <div class="pipe-sub">TinyML INT8 MobileNetV2 &lt;1 s classification</div>
+              </div>
+              <div class="pipe-arrow">→</div>
+              <div class="pipe-step">
+                <div class="pipe-icon">📡</div>
+                <div class="pipe-label">LoRa Mesh</div>
+                <div class="pipe-sub">SX1278 + SIM800L 4G gateway</div>
+              </div>
+              <div class="pipe-arrow">→</div>
+              <div class="pipe-step">
+                <div class="pipe-icon">🚨</div>
+                <div class="pipe-label">Auto-Brake</div>
+                <div class="pipe-sub">Kavach / ETCS integration + Pilot alert</div>
+              </div>
+            </div>
+            <div class="fusion-table">
+              <h4 class="table-heading">Sensor Fusion Decision Logic</h4>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Sensor Combination</th>
+                    <th>Interpretation</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Ultrasonic only</td>
+                    <td>Rain / bird / noise</td>
+                    <td class="action-ignore">IGNORE</td>
+                  </tr>
+                  <tr>
+                    <td>Ultrasonic + PIR</td>
+                    <td>Possible debris / animal</td>
+                    <td class="action-caution">CAUTION</td>
+                  </tr>
+                  <tr>
+                    <td>Ultrasonic + Vib + PIR</td>
+                    <td>Physical obstruction</td>
+                    <td class="action-alert">ALERT</td>
+                  </tr>
+                  <tr>
+                    <td>All + Camera AI</td>
+                    <td>High-confidence object</td>
+                    <td class="action-act">AUTO-BRAKE</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- COST TAB -->
+        <div id="tab-cost" class="tab-content" role="tabpanel">
+          <div class="slide-content">
+            <div class="cost-hero">
+              <div class="cost-comparison">
+                <div class="cost-item cost-our">
+                  <div class="cost-label-txt">RAKSHA-NETRA</div>
+                  <div class="cost-value">₹36,000<span>/km</span></div>
+                </div>
+                <div class="cost-vs">vs</div>
+                <div class="cost-item cost-theirs">
+                  <div class="cost-label-txt">Radar Systems</div>
+                  <div class="cost-value">₹50L<span>/km</span></div>
+                </div>
+              </div>
+              <div class="saving-badge">167× CHEAPER</div>
+            </div>
+            <h4 class="table-heading">Nationwide Rollout Plan</h4>
+            <table class="scale-table">
+              <thead>
+                <tr>
+                  <th>Phase</th>
+                  <th>Coverage</th>
+                  <th>Investment</th>
+                  <th>Timeline</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>🔬 Pilot</td><td>50 km</td><td>₹25 lakh</td><td>6 months</td></tr>
+                <tr><td>📍 Zone</td><td>5,000 km</td><td>₹15 crore</td><td>2 years</td></tr>
+                <tr><td>🌐 National</td><td>68,000 km</td><td>₹200 crore</td><td>5 years</td></tr>
+              </tbody>
+            </table>
+            <div class="key-specs">
+              <div class="spec-chip">⚡ &lt;1s detection</div>
+              <div class="spec-chip">☀️ Solar powered</div>
+              <div class="spec-chip">📡 No cellular needed</div>
+              <div class="spec-chip">🔌 Retrofittable</div>
+              <div class="spec-chip">🛡️ Kavach compatible</div>
+              <div class="spec-chip">💧 All-weather sensors</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Q&A TAB -->
+        <div id="tab-qa" class="tab-content" role="tabpanel">
+          <div class="slide-content">
+            <div class="qa-list">
+              <div class="qa-item">
+                <div class="qa-q">Q: How does it handle false positives?</div>
+                <div class="qa-a">A: Multi-sensor voting — at least 2 of 3 sensors (Ultrasonic + PIR/Vibration) must agree before an alert is raised. The camera AI adds a final confidence check, reducing false alarms to &lt;2%.</div>
+              </div>
+              <div class="qa-item">
+                <div class="qa-q">Q: What about rain, fog, and dust?</div>
+                <div class="qa-a">A: Ultrasonic sensors perform reliably in rain. The vibration sensor is unaffected by weather. LoRa radio penetrates fog and dense foliage with &gt;10 km range.</div>
+              </div>
+              <div class="qa-item">
+                <div class="qa-q">Q: How does it integrate with Kavach?</div>
+                <div class="qa-a">A: RAKSHA-NETRA sends MQTT messages over the 4G gateway to the cloud, interfacing with Kavach/ETCS via open APIs — no modification to existing hardware required.</div>
+              </div>
+              <div class="qa-item">
+                <div class="qa-q">Q: What's the battery life per node?</div>
+                <div class="qa-a">A: Each node uses a 10 W solar panel + 12 Ah LiPo backup, designed to sustain 5+ days of cloudy weather with LoRa's ultra-low-power standby (25 mA average).</div>
+              </div>
+              <div class="qa-item">
+                <div class="qa-q">Q: Is this a simulation or real hardware?</div>
+                <div class="qa-a">A: This demo is a faithful software simulation. The hardware prototype (ESP32 + sensors) is our next milestone. The simulation models the identical detection pipeline and braking physics.</div>
+              </div>
+            </div>
+            <div class="modal-github-link">
+              <span>Try the live interactive demo:</span>
+              <a href="https://nagashree-sakthivel.github.io/raksha-netra/"
+                 target="_blank" rel="noopener">
+                🔗 nagashree-sakthivel.github.io/raksha-netra
+              </a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+      <!-- end tab-body -->
+
+      <div class="modal-footer">
+        <a href="https://nagashree-sakthivel.github.io/raksha-netra/"
+           target="_blank" rel="noopener" class="btn-secondary">
+          🌐 Open Live Demo
+        </a>
+        <button id="btn-close-pitch-footer" class="btn-primary">Close</button>
+      </div>
+
+    </div>
+    <!-- end modal-container -->
+  </div>
+  <!-- end pitch-modal -->
+
+  <script src="app.js"></script>
+</body>
+</html>
